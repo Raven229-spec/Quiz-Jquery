@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>JavaScript & jQuery Quiz</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 15px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background: #007bff;
+            color: white;
+        }
+
+        .choice-btn {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            background: #eee;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            color: black;
+        }
+
+        .correct {
+            background: #28a745 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .wrong {
+            background: #dc3545 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        #result, #feedback {
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        #next-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <h2 id="question-text"></h2>
+    <div id="choices"></div>
+    <button id="next-btn" disabled>Next</button>
+    <p id="result"></p>
+    <p id="feedback"></p>
+    <button id="review-btn" style="display:none;">Review Answers</button>
+    <button id="restart-btn" style="display:none;">Restart Quiz</button>
+</div>
+
+<script>
+$(document).ready(function() {
+    const questions = [
+        { q: "Which keyword is used to declare a variable in JavaScript?", choices: ["var", "int", "let", "both var and let"], answer: 3 },
+        { q: "What does DOM stand for?", choices: ["Document Object Model", "Data Object Model", "Document Order Model", "Document Object Method"], answer: 0 },
+        { q: "Which symbol is used for comments in JavaScript?", choices: ["//", "/* */", "#", "Both // and /* */"], answer: 3 },
+        { q: "Which method is used to hide an element using jQuery?", choices: [".hide()", ".visible()", ".remove()", ".display()"], answer: 0 },
+        { q: "Which of the following selects all paragraphs in jQuery?", choices: ["$('#p')", "$('p')", "$('.p')", "$('paragraph')"], answer: 1 },
+        { q: "How do you write a function in JavaScript?", choices: ["function myFunc() {}", "def myFunc() {}", "func myFunc() {}", "function:myFunc() {}"], answer: 0 },
+        { q: "Which event triggers when a user clicks an element?", choices: [".click()", ".hover()", ".change()", ".focus()"], answer: 0 },
+        { q: "Which jQuery function runs code when the document is ready?", choices: ["$(document).ready()", "$(document).load()", "$(document).start()", "$(document).init()"], answer: 0 },
+        { q: "What will console.log(typeof 42) return?", choices: ["number", "string", "integer", "float"], answer: 0 },
+        { q: "Which operator is used for strict equality comparison in JavaScript?", choices: ["=", "==", "===", "!="], answer: 2 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    function loadQuestion() {
+        $("#question-text").text(questions[current].q);
+        $("#choices").empty();
+        $("#next-btn").prop("disabled", true);
+
+        questions[current].choices.forEach((choice, index) => {
+            const btn = $("<button>")
+                .addClass("choice-btn")
+                .text(choice)
+                .click(function() {
+                    $(".choice-btn").prop("disabled", true);
+                    if (index === questions[current].answer) {
+                        $(this).addClass("correct");
+                        score++;
+                    } else {
+                        $(this).addClass("wrong");
+                        $(".choice-btn").eq(questions[current].answer).addClass("correct");
+                    }
+                    userAnswers.push(index);
+                    $("#next-btn").prop("disabled", false);
+                });
+            $("#choices").append(btn);
+        });
+    }
+
+    function showScore() {
+        $("#question-text").text("Quiz Finished!");
+        $("#choices").empty();
+        $("#next-btn").hide();
+
+        $("#result").text(`Your score: ${score} / ${questions.length}`);
+        if (score >= 7) {
+            $("#feedback").text("Great job! You really know your JS & jQuery!");
+        } else {
+            $("#feedback").text("Looks like JS & jQuery are tricky for you!");
+        }
+
+        $("#review-btn").show();
+        $("#restart-btn").show();
+    }
+
+    function showReview() {
+        $("#question-text").text("Review your answers:");
+        $("#choices").empty();
+        $("#review-btn").hide();
+
+        questions.forEach((q, i) => {
+            const div = $("<div>").html(`<strong>Q${i + 1}: ${q.q}</strong>`);
+            q.choices.forEach((choice, idx) => {
+                const ansDiv = $("<div>").text(choice);
+                if (idx === q.answer) ansDiv.addClass("correct");
+                if (idx === userAnswers[i] && userAnswers[i] !== q.answer) ansDiv.addClass("wrong");
+                div.append(ansDiv);
+            });
+            $("#choices").append(div);
+        });
+    }
+
+    function restartQuiz() {
+        current = 0;
+        score = 0;
+        userAnswers = [];
+        $("#next-btn").show().prop("disabled", true);
+        $("#review-btn").hide();
+        $("#restart-btn").hide();
+        $("#result").text("");
+        $("#feedback").text("");
+        $("#choices").empty();
+        loadQuestion();
+    }
+
+    $("#next-btn").click(function() {
+        current++;
+        if (current < questions.length) {
+            loadQuestion();
+        } else {
+            showScore();
+        }
+    });
+
+    $("#review-btn").click(showReview);
+    $("#restart-btn").click(restartQuiz);
+
+    loadQuestion();
+});
+</script>
+</body>
+</html>
